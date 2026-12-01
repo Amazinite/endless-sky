@@ -367,7 +367,7 @@ mission "Efreti: Distress Call 3"
 	name "Recover the fallen crew of the <EDC-ship>"
 	description "Recover the bodies of the dead <EDC-ship> crew on <destination> and return them to <origin>."
 	blocked "Distress Call: Grief"
-	reminder "Humans and Korath have more in common than at first glance. For instance, the wish to return the dead to bury and mourn them properly. Needing 13 tons of cargo space seems much, but firstly Korath are objectively heavier than humans, and secondly the coffins need extra confinement to avoid contamination. Though Seleptra Nak looks idyllic nowadays, there was a reason why it's now uninhabited. Better not taking a risk."
+	reminder "Humans and Korath have more in common than at first glance. For instance, the wish to return the dead to bury and mourn them properly. Needing 13 tons of cargo space seems much, but the coffins need extra confinement to avoid contamination. Though Seleptra Nak looks idyllic nowadays, there was a reason why it's now uninhabited. Better not taking a risk."
 	source "Laki Nemparu"
 	destination "Seleptra Nak"
 	cargo "efreti coffins" 13
