@@ -2597,6 +2597,13 @@ void Engine::FindCollisions(Projectile &projectile, map<Entity *, vector<EntityC
 		bool alliedGov = hit && gov && !gov->IsEnemy(hit->GetGovernment());
 		bool isSafe = weapon.IsSafe();
 
+		if(hit)
+		{
+			if(projectile.AlreadyCollided(hit))
+				continue;
+			projectile.AddCollision(hit);
+		}
+
 		shared_ptr<Ship> shipHit;
 		if(hit && collisionType == CollisionType::SHIP)
 			shipHit = static_cast<Ship *>(hit)->shared_from_this();

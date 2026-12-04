@@ -22,6 +22,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <cstdint>
 #include <memory>
+#include <set>
 #include <vector>
 
 class Collision;
@@ -62,8 +63,11 @@ public:
 
 
 public:
+	// Projectile fired from a ship.
 	Projectile(const Ship &parent, Point position, Angle angle, const Weapon *weapon);
-	Projectile(const Projectile &parent, const Point &offset, const Angle &angle, const Weapon *weapon);
+	// Submunition.
+	Projectile(const Projectile &parent, const Point &offset, const Angle &angle, const Weapon *weapon,
+		bool inheritsMemory);
 	// Ship explosion.
 	Projectile(const Point &position, const Angle &angle, const Weapon *weapon);
 
@@ -78,6 +82,10 @@ public:
 	bool IsDead() const;
 	// This projectile was killed, e.g. by an anti-missile system.
 	void Kill();
+	// If this projectile has collision memory, it can't collide with the same
+	// object more than once during its lifetime.
+	void AddCollision(const Body *collision);
+	bool AlreadyCollided(const Body *collision) const;
 
 	// Find out if this is a missile, and if so, how strong it is (i.e. what
 	// chance an anti-missile shot has of destroying it).
@@ -128,6 +136,13 @@ private:
 	bool isShipExplosion = false;
 
 	std::weak_ptr<const Ship> parentShip;
+	// Note that a projectile could impact the same tiled asteroid twice in two
+	// different tiles, or within the same tile if it lived long enough to wrap
+	// around. The first impact would prevent the second from occurring if
+	// collision memory were active, even though from the player's perspective
+	// it's two different asteroids that should have both been hit.
+	// There's not really anything we can cleanly do about that, though.
+	std::set<const Body *> collisionMemory;
 
 	std::weak_ptr<Entity> target;
 	const Entity *cachedTarget = nullptr;

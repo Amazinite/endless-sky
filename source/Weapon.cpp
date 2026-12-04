@@ -161,7 +161,7 @@ void Weapon::Load(const DataNode &node)
 		}
 		else if(key == "submunition")
 		{
-			submunitions.emplace_back(
+			Submunition &submunition = submunitions.emplace_back(
 				GameData::Outfits().Get(child.Token(1))->GetWeapon(),
 				(child.Size() >= 3) ? child.Value(2) : 1);
 			for(const DataNode &grand : child)
@@ -169,25 +169,27 @@ void Weapon::Load(const DataNode &node)
 				const string &grandKey = grand.Token(0);
 				bool grandHasValue = grand.Size() >= 2;
 				if(grandKey == "facing" && grandHasValue)
-					submunitions.back().facing = Angle(grand.Value(1));
+					submunition.facing = Angle(grand.Value(1));
 				else if(grandKey == "offset" && grand.Size() >= 3)
-					submunitions.back().offset = Point(grand.Value(1), grand.Value(2));
+					submunition.offset = Point(grand.Value(1), grand.Value(2));
 				else if(grandKey == "spawn on" && grandHasValue)
 				{
-					submunitions.back().spawnOn = Projectile::DeathType::NONE;
+					submunition.spawnOn = Projectile::DeathType::NONE;
 					for(int j = 1; j < grand.Size(); ++j)
 					{
 						const string &grandValue = grand.Token(j);
 						if(grandValue == "natural")
-							submunitions.back().spawnOn |= Projectile::DeathType::NATURAL;
+							submunition.spawnOn |= Projectile::DeathType::NATURAL;
 						else if(grandValue == "collision")
-							submunitions.back().spawnOn |= Projectile::DeathType::COLLISION;
+							submunition.spawnOn |= Projectile::DeathType::COLLISION;
 						else if(grandValue == "explosion")
-							submunitions.back().spawnOn |= Projectile::DeathType::EXPLOSION;
+							submunition.spawnOn |= Projectile::DeathType::EXPLOSION;
 						else if(grandValue == "anti-missile")
-							submunitions.back().spawnOn |= Projectile::DeathType::ANTI_MISSILE;
+							submunition.spawnOn |= Projectile::DeathType::ANTI_MISSILE;
 					}
 				}
+				else if(grandKey == "inherits memory")
+					submunition.inheritsMemory = true;
 				else
 					child.PrintTrace("Skipping unknown or incomplete submunition attribute:");
 			}
@@ -241,6 +243,10 @@ void Weapon::Load(const DataNode &node)
 				tractorBeam = max(0., value);
 			else if(key == "penetration count")
 				penetrationCount = static_cast<uint16_t>(value);
+			else if(key == "collision memory")
+				collisionMemory = true;
+			else if(key == "inherits memory")
+				inheritsMemory = true;
 			else if(key == "velocity")
 				velocity = value;
 			else if(key == "random velocity")

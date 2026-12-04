@@ -104,7 +104,8 @@ Projectile::Projectile(const Ship &parent, Point position, Angle angle, const We
 
 
 
-Projectile::Projectile(const Projectile &parent, const Point &offset, const Angle &angle, const Weapon *weapon)
+Projectile::Projectile(const Projectile &parent, const Point &offset, const Angle &angle, const Weapon *weapon,
+	bool inheritsMemory)
 	: Body(weapon->ProjectileSprite(), parent.position + parent.velocity + parent.angle.Rotate(offset),
 	parent.velocity, parent.angle + angle),
 	weapon(weapon), parentShip(parent.parentShip), target(parent.target), lifetime(weapon->Lifetime())
@@ -113,6 +114,8 @@ Projectile::Projectile(const Projectile &parent, const Point &offset, const Angl
 	targetGovernment = parent.targetGovernment;
 	targetDisabled = parent.targetDisabled;
 	hitsRemaining = weapon->PenetrationCount();
+	if(inheritsMemory)
+		collisionMemory = parent.collisionMemory;
 
 	cachedTarget = TargetPtr().get();
 
@@ -166,7 +169,7 @@ void Projectile::Move(vector<Visual> &visuals, vector<Projectile> &projectiles)
 					visuals.emplace_back(*effect, effectPosition, velocity, angle);
 		}
 
-		for(const auto &it : weapon->Submunitions())
+		for(const Weapon::Submunition &it : weapon->Submunitions())
 		{
 			if(!(it.spawnOn & death))
 				continue;
@@ -177,7 +180,7 @@ void Projectile::Move(vector<Visual> &visuals, vector<Projectile> &projectiles)
 			{
 				Angle inaccuracy = Distribution::GenerateInaccuracy(subWeapon->Inaccuracy(),
 						subWeapon->InaccuracyDistribution());
-				projectiles.emplace_back(*this, it.offset, it.facing + inaccuracy, subWeapon);
+				projectiles.emplace_back(*this, it.offset, it.facing + inaccuracy, subWeapon, it.inheritsMemory);
 			}
 		}
 		MarkForRemoval();
@@ -366,6 +369,21 @@ void Projectile::Kill()
 {
 	lifetime = 0;
 	death = DeathType::ANTI_MISSILE;
+}
+
+
+
+void Projectile::AddCollision(const Body *collision)
+{
+	if(weapon->CollisionMemory())
+		collisionMemory.insert(collision);
+}
+
+
+
+bool Projectile::AlreadyCollided(const Body *collision) const
+{
+	return collisionMemory.contains(collision);
 }
 
 

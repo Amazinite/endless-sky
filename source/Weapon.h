@@ -54,6 +54,8 @@ public:
 		Angle facing;
 		// The base offset from the source projectile's position, relative to its current facing.
 		Point offset;
+		// If the parent projectile has collision memory, this submunition will inherit it.
+		bool inheritsMemory = false;
 
 		int spawnOn = Projectile::DeathType::NATURAL;
 	};
@@ -98,6 +100,7 @@ public:
 	int AntiMissile() const;
 	double TractorBeam() const;
 	uint16_t PenetrationCount() const noexcept;
+	bool CollisionMemory() const;
 	// Weapons of the same type will alternate firing (streaming) rather than
 	// firing all at once (clustering) if the weapon is not an anti-missile and
 	// is not vulnerable to anti-missile, or has the "stream" attribute.
@@ -300,6 +303,11 @@ private:
 	// to result in a projectile that will hit 65k targets before being destroyed
 	// (which is effectively infinite under any reasonable balance).
 	uint16_t penetrationCount = 1U;
+	// A projectile that can penetrate targets is able to impact a single object
+	// multiple times if it exists within that object's collision mask for multiple
+	// frames, unless this variable is true, in which case a projectile can only
+	// collide with each object once.
+	bool collisionMemory = false;
 
 	double velocity = 0.;
 	double randomVelocity = 0.;
@@ -410,6 +418,7 @@ inline int Weapon::MissileStrength() const { return missileStrength; }
 inline int Weapon::AntiMissile() const { return antiMissile; }
 inline double Weapon::TractorBeam() const { return tractorBeam; }
 inline uint16_t Weapon::PenetrationCount() const noexcept { return penetrationCount; }
+inline bool Weapon::CollisionMemory() const { return collisionMemory; }
 inline bool Weapon::IsStreamed() const { return isStreamed; }
 
 inline double Weapon::Velocity() const { return velocity; }
