@@ -178,7 +178,7 @@ private:
 	static void MoveToAttack(const Ship &ship, Command &command, const Body &target, FireCommand &targeting);
 	static void PickUp(const Ship &ship, Command &command, const Body &target);
 	// Special personality behaviors.
-	void DoAppeasing(const std::shared_ptr<Ship> &ship, double *threshold) const;
+	void DoAppeasing(const std::shared_ptr<Ship> &ship, double &threshold) const;
 	void DoSwarming(Ship &ship, Command &command, std::shared_ptr<Ship> &target);
 	void DoSurveillance(Ship &ship, Command &command, std::shared_ptr<Ship> &target);
 	void DoMining(Ship &ship, Command &command);

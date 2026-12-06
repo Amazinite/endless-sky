@@ -1042,8 +1042,9 @@ void AI::Step(Command &activeCommands)
 				it->SetParent(parent);
 			}
 			// Appeasing ships jettison cargo to distract their pursuers.
-			if(personality.IsAppeasing() && it->Cargo().Used())
-				DoAppeasing(it, &appeasementThreshold[it.get()]);
+			// Ships will only appease using commodities.
+			if(personality.IsAppeasing() && it->Cargo().CommoditiesSize())
+				DoAppeasing(it, appeasementThreshold[it.get()]);
 		}
 
 		// If recruited to assist a ship, follow through on the commitment
@@ -3169,19 +3170,23 @@ void AI::PickUp(const Ship &ship, Command &command, const Body &target)
 
 
 // "Appeasing" ships will dump cargo after being injured, if they are being targeted.
-void AI::DoAppeasing(const shared_ptr<Ship> &ship, double *threshold) const
+void AI::DoAppeasing(const shared_ptr<Ship> &ship, double &threshold) const
 {
-	double health = .5 * ship->ShieldFraction() + ship->HullFraction();
-	if(1. - health <= *threshold)
+	// Weight hull more heavily than shields when determining whether to dump cargo.
+	double healthLost = 1. - .5 * ship->ShieldFraction() + ship->HullFraction();
+	if(healthLost <= threshold)
 		return;
 
-	const auto enemies = GetShipsList(*ship, true);
+	// Confirm that there are any enemies in the system able to be appeased.
+	const vector<Ship *> enemies = GetShipsList(*ship, true);
 	if(ranges::none_of(enemies, [&ship](const Ship *foe) noexcept -> bool
 			{ return !foe->IsDisabled() && foe->GetTargetShip() == ship; }))
 		return;
 
-	int toDump = 11 + (1. - health) * .5 * ship->Cargo().Size();
-	for(const auto &[commodity, count] : ship->Cargo().Commodities())
+	// Each dump will only eject up to three boxes if possible.
+	int toDump = 2 * Flotsam::TONS_PER_BOX + 1;
+	const CargoHold &cargo = ship->Cargo();
+	for(const auto &[commodity, count] : cargo.Commodities())
 		if(count && toDump > 0)
 		{
 			int dumped = min(count, toDump);
@@ -3189,7 +3194,10 @@ void AI::DoAppeasing(const shared_ptr<Ship> &ship, double *threshold) const
 			toDump -= dumped;
 		}
 
-	*threshold = (1. - health) + .1;
+	// Increase the threshold that must be met to make the next dump of cargo.
+	// The less cargo a ship has remaining, the less willing it is to make another dump.
+	double commodityRatio = static_cast<double>(cargo.CommoditiesSize()) / cargo.Size();
+	threshold = healthLost + .1 * (1. - commodityRatio);
 
 	if(ship->GetPersonality().IsMute())
 		return;
