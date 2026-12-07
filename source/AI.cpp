@@ -422,7 +422,7 @@ namespace {
 		if(!target || !target->IsTargetable())
 			return true;
 		if(target->IsDisabled() && (personality.Disables()
-				|| (!HitHelper::IsValid(*target, ship.get(), nullptr) && !personality.IsVindictive())))
+				|| (!HitHelper::IsValid(*target, *ship, nullptr) && !personality.IsVindictive())))
 			return true;
 		if(target->IsFleeing() && personality.IsMerciful())
 			return true;
@@ -4412,7 +4412,7 @@ void AI::AutoFire(const Ship &ship, FireCommand &command, bool secondary, bool i
 			if(target->IsFleeing() && person.IsMerciful())
 				continue;
 			// Don't fire at ships that cannot be hit without targeting.
-			if(target != currentTarget.get() && !HitHelper::IsValid(*target, &ship, weapon))
+			if(target != currentTarget.get() && !HitHelper::IsValid(*target, ship, weapon))
 				continue;
 
 			Point p = target->Position() - start;
@@ -4508,7 +4508,7 @@ bool AI::ObstructedFire(const Ship &ship, const Point &from, const Point &to) co
 		return false;
 	const Government *gov = ship.GetGovernment();
 	vector<Collision> potentialCollisions;
-	shipCollisions.Line(from, to, potentialCollisions, ship.weak_from_this(), gov);
+	shipCollisions.Line(from, to, potentialCollisions, ship, gov);
 	for(Collision &collision : potentialCollisions)
 		if(!gov->IsEnemy(collision.HitBody()->GetGovernment()))
 			return true;

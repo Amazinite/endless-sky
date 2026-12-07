@@ -19,6 +19,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Angle.h"
 #include "Point.h"
+#include "ShipInfo.h"
 
 #include <cstdint>
 #include <memory>
@@ -41,6 +42,7 @@ class Weapon;
 // projectiles that may look different or travel in a new direction.
 class Projectile : public Body {
 public:
+	// Information about an instance of this projectile impacting an object.
 	class ImpactInfo {
 	public:
 		ImpactInfo(const Weapon &weapon, const Point &position, double distanceTraveled)
@@ -52,11 +54,16 @@ public:
 		double scaling = 1.;
 	};
 
+	// Ways that a projectile can die.
 	enum DeathType {
 		NONE = 0,
+		// The projectile's lifetime ran out. This also includes projectiles that have a split range.
 		NATURAL = 1 << 0,
+		// The projectile directly collided with an object.
 		COLLISION = 1 << 1,
+		// The projectile's trigger radius was set off, or it is a ship explosion.
 		EXPLOSION = 1 << 2,
+		// The projectile was destroyed by an anti-missile system.
 		ANTI_MISSILE = 1 << 3,
 	};
 
@@ -88,7 +95,9 @@ public:
 	ImpactInfo GetInfo(double intersection) const;
 
 	// Get the ship that initially fired this projectile.
-	const std::weak_ptr<const Ship> &ParentShip() const;
+	std::shared_ptr<const Ship> ParentShip() const;
+	// Information about the ship that fired this projectile. Will exist even if the parent ship was destroyed.
+	const ShipInfo &ShooterInfo() const;
 
 	// Find out which entity or government this projectile is targeting. Note:
 	// this pointer is not guaranteed to be dereferenceable, so only use it
@@ -127,7 +136,7 @@ private:
 	const Weapon *weapon = nullptr;
 	bool isShipExplosion = false;
 
-	std::weak_ptr<const Ship> parentShip;
+	ShipInfo shooterInfo;
 
 	std::weak_ptr<Entity> target;
 	const Entity *cachedTarget = nullptr;

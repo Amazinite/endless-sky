@@ -63,7 +63,7 @@ namespace {
 
 Projectile::Projectile(const Ship &parent, Point position, Angle angle, const Weapon *weapon)
 	: Body(weapon->ProjectileSprite(), position, parent.Velocity(), angle),
-	weapon(weapon), parentShip(parent.weak_from_this()), lifetime(weapon->Lifetime())
+	weapon(weapon), shooterInfo(parent.shared_from_this()), lifetime(weapon->Lifetime())
 {
 	shared_ptr<Ship> targetShip = parent.GetTargetShip();
 	target = targetShip ? static_pointer_cast<Entity>(targetShip)
@@ -107,7 +107,7 @@ Projectile::Projectile(const Ship &parent, Point position, Angle angle, const We
 Projectile::Projectile(const Projectile &parent, const Point &offset, const Angle &angle, const Weapon *weapon)
 	: Body(weapon->ProjectileSprite(), parent.position + parent.velocity + parent.angle.Rotate(offset),
 	parent.velocity, parent.angle + angle),
-	weapon(weapon), parentShip(parent.parentShip), target(parent.target), lifetime(weapon->Lifetime())
+	weapon(weapon), shooterInfo(parent.shooterInfo), target(parent.target), lifetime(weapon->Lifetime())
 {
 	government = parent.government;
 	targetGovernment = parent.targetGovernment;
@@ -397,9 +397,16 @@ Projectile::ImpactInfo Projectile::GetInfo(double intersection) const
 
 
 
-const weak_ptr<const Ship> &Projectile::ParentShip() const
+shared_ptr<const Ship> Projectile::ParentShip() const
 {
-	return parentShip;
+	return shooterInfo.OriginPtr();
+}
+
+
+
+const ShipInfo &Projectile::ShooterInfo() const
+{
+	return shooterInfo;
 }
 
 
@@ -448,9 +455,8 @@ bool Projectile::ShouldBreakTarget(const Entity *target) const
 	if(target->GetGovernment() != targetGovernment)
 		return true;
 	// The target has become disabled and this projectile shouldn't hit disabled targets.
-	shared_ptr<const Ship> parent = parentShip.lock();
 	if(target->EntityType() == Entity::Type::SHIP && !targetDisabled && target->IsDisabled()
-			&& !HitHelper::IsValid(*static_cast<const Ship *>(target), parent.get(), weapon))
+			&& !HitHelper::IsValid(*static_cast<const Ship *>(target), shooterInfo, weapon))
 		return true;
 	return false;
 }

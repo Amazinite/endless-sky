@@ -321,6 +321,8 @@ target_sources(EndlessSkyLib PRIVATE
 	Setting.h
 	Ship.cpp
 	Ship.h
+    ShipInfo.cpp
+    ShipInfo.h
 	Shop.h
 	ShipEvent.cpp
 	ShipEvent.h

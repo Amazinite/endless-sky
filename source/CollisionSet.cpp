@@ -146,7 +146,6 @@ void CollisionSet::Finish()
 void CollisionSet::Line(const Projectile &projectile, vector<Collision> &result) const
 {
 	// What objects the projectile hits depends on its government and parent ship.
-	const weak_ptr<const Ship> &parent = projectile.ParentShip();
 	// We grab the parent government from the projectile instead of from the parent ship in case
 	// the parent ship no longer exists.
 	const Government *pGov = projectile.GetGovernment();
@@ -154,7 +153,7 @@ void CollisionSet::Line(const Projectile &projectile, vector<Collision> &result)
 	// Convert the projectile to a line represented by its start and end points.
 	Point from = projectile.Position();
 	Point to = from + projectile.Velocity();
-	Line(from, to, result, parent, pGov, projectile.Target());
+	Line(from, to, result, projectile.ShooterInfo(), pGov, projectile.Target());
 }
 
 
@@ -162,7 +161,7 @@ void CollisionSet::Line(const Projectile &projectile, vector<Collision> &result)
 // Get all possible collisions along a line. Collisions are not necessarily sorted by
 // distance.
 void CollisionSet::Line(const Point &from, const Point &to, vector<Collision> &result,
-	const weak_ptr<const Ship> &parent, const Government *pGov, const Body *target) const
+	const ShipInfo &shooter, const Government *pGov, const Body *target) const
 {
 	const int x = from.X();
 	const int y = from.Y();
@@ -194,7 +193,7 @@ void CollisionSet::Line(const Point &from, const Point &to, vector<Collision> &r
 
 			// Check if this projectile can hit this object. If either the
 			// projectile or the object has no government, it will always hit.
-			if(!ValidCollision(it->body, parent, pGov, target, pVelocity))
+			if(!ValidCollision(it->body, shooter, pGov, target, pVelocity))
 				continue;
 
 			const Mask &mask = it->body->GetMask(step);
@@ -219,7 +218,7 @@ void CollisionSet::Line(const Point &from, const Point &to, vector<Collision> &r
 		}
 		Point newEnd = from + pVelocity.Unit() * USED_MAX_VELOCITY;
 
-		Line(from, newEnd, result, parent, pGov, target);
+		Line(from, newEnd, result, shooter, pGov, target);
 		return;
 	}
 
@@ -266,7 +265,7 @@ void CollisionSet::Line(const Point &from, const Point &to, vector<Collision> &r
 
 			// Check if this projectile can hit this object. If either the
 			// projectile or the object has no government, it will always hit.
-			if(!ValidCollision(it->body, parent, pGov, target, pVelocity))
+			if(!ValidCollision(it->body, shooter, pGov, target, pVelocity))
 				continue;
 
 			const Mask &mask = it->body->GetMask(step);
@@ -380,7 +379,7 @@ const vector<Body *> &CollisionSet::All() const
 
 
 // Determine whether a collision should occur.
-bool CollisionSet::ValidCollision(const Body *hit, const weak_ptr<const Ship> &parent, const Government *pGov,
+bool CollisionSet::ValidCollision(const Body *hit, const ShipInfo &shooter, const Government *pGov,
 	const Body *target, const Point &projectileVelocity) const
 {
 	// Collisions between any objects other than a projectile and a ship should
@@ -405,21 +404,18 @@ bool CollisionSet::ValidCollision(const Body *hit, const weak_ptr<const Ship> &p
 		return false;
 
 	// A ship cannot hit itself.
-	const shared_ptr<const Ship> &parentPtr = parent.lock();
-	const Ship *firingShip = parentPtr ? parentPtr.get() : nullptr;
+	const Ship *firingShip = shooter.Origin();
 	if(firingShip == hit)
 		return false;
 
 	const Ship *shipHit = static_cast<const Ship *>(hit);
 
-	// If the ship that fired the projectile no longer exists, default to the
-	// regular probability calculation.
-	bool firingCarry = firingShip ? firingShip->CanBeCarried() : false;
+	bool firingCarry = shooter.CanBeCarried();
 	bool hitCarry = shipHit->CanBeCarried();
 
 	if(rules.FriendlyFireCarrierException() && (firingCarry || hitCarry))
 	{
-		shared_ptr<Ship> firingParent = firingShip ? firingShip->GetParent() : nullptr;
+		shared_ptr<const Ship> firingParent = shooter.Parent();
 		shared_ptr<Ship> hitParent = shipHit->GetParent();
 
 		// Carriers cannot hit their fighters, and fighters cannot hit their carrier or

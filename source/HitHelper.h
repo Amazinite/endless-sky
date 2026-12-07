@@ -26,7 +26,7 @@ class HitHelper
 {
 public:
 	// Check whether a ship can be validly hit by a projectile fired from the given shooter.
-	static bool IsValid(const Ship &ship, const Ship *shooter, const Weapon *weapon)
+	static bool IsValid(const Ship &ship, const ShipInfo &shooter, const Weapon *weapon)
 	{
 		const Gamerules &rules = GameData::GetGamerules();
 		bool isDisabled = ship.IsDisabled();
@@ -35,7 +35,7 @@ public:
 			return false;
 		// Gamerules can also provide blanket protection to some or all ships.
 		// Crossfire immunity might only apply to disabled ships.
-		if(!isDisabled && rules.CrossfireDisabledOnly(shooter && shooter->CanBeCarried()))
+		if(!isDisabled && rules.CrossfireDisabledOnly(shooter.CanBeCarried()))
 			return true;
 		// Check whether this ship is capable of receiving crossfire.
 		switch(rules.CrossfireReceivingImmunity(ship.CanBeCarried()))
@@ -49,16 +49,13 @@ public:
 			case Gamerules::CrossfireImmunity::ALL_SHIPS:
 				return false;
 		}
-		// If this hit doesn't have a known shooter, then it is valid.
-		if(!shooter)
-			return true;
 		// Otherwise, check if the firing ship can create crossfire.
-		switch(rules.CrossfireCreatingImmunity(shooter->CanBeCarried()))
+		switch(rules.CrossfireCreatingImmunity(shooter.CanBeCarried()))
 		{
 			case Gamerules::CrossfireImmunity::NONE:
 				return true;
 			case Gamerules::CrossfireImmunity::PLAYER_SHIPS:
-				return !shooter->IsYours();
+				return !shooter.IsYours();
 			case Gamerules::CrossfireImmunity::ALL_SHIPS:
 				return false;
 		}

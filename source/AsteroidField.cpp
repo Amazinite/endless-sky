@@ -130,6 +130,7 @@ void AsteroidField::CollideAsteroids(const Projectile &projectile, vector<Collis
 	// Rather than tiling the collision set, tile the projectile.
 	Point from = projectile.Position();
 	Point to = from + projectile.Velocity();
+	const ShipInfo &shooter = projectile.ShooterInfo();
 
 	// Map the projectile to a position within the wrap square.
 	Point minimum = Point(min(from.X(), to.X()), min(from.Y(), to.Y()));
@@ -147,7 +148,7 @@ void AsteroidField::CollideAsteroids(const Projectile &projectile, vector<Collis
 		for(int x = 0; x < tileX; ++x)
 		{
 			Point offset = Point(x, y) * WRAP;
-			asteroidCollisions.Line(from + offset, to + offset, result);
+			asteroidCollisions.Line(from + offset, to + offset, result, shooter);
 		}
 }
 

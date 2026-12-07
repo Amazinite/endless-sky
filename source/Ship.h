@@ -60,6 +60,7 @@ class Phrase;
 class Planet;
 class PlayerInfo;
 class Projectile;
+class ShipInfo;
 class StellarObject;
 class Swizzle;
 class System;
