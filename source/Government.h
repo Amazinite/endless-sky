@@ -121,8 +121,10 @@ public:
 	// and if the ship is disabled).
 	std::string GetHail(bool isDisabled) const;
 	// Get a hail message that the government responds with when accepting or rejecting a bribe.
+	std::string GetShipBribeOfferHail() const;
 	std::string GetShipBribeAcceptanceHail() const;
 	std::string GetShipBribeRejectionHail() const;
+	std::string GetPlanetBribeOfferHail() const;
 	std::string GetPlanetBribeAcceptanceHail() const;
 	std::string GetPlanetBribeRejectionHail() const;
 
@@ -232,8 +234,10 @@ private:
 	const Phrase *friendlyDisabledHail = nullptr;
 	const Phrase *hostileHail = nullptr;
 	const Phrase *hostileDisabledHail = nullptr;
+	const Phrase *shipBribeOfferHail = nullptr;
 	const Phrase *shipBribeAcceptanceHail = nullptr;
 	const Phrase *shipBribeRejectionHail = nullptr;
+	const Phrase *planetBribeOfferHail = nullptr;
 	const Phrase *planetBribeAcceptanceHail = nullptr;
 	const Phrase *planetBribeRejectionHail = nullptr;
 	const Phrase *tributeAlreadyPaying = nullptr;

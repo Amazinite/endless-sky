@@ -182,8 +182,7 @@ HailPanel::HailPanel(PlayerInfo &player, const StellarObject *object)
 			if(planet->CanBribe())
 				SetBribe(planet->GetBribeFraction());
 			if(bribe)
-				SetMessage("If you want to land here, it'll cost you "
-					+ Format::CreditString(bribe) + ".");
+				SetMessage(gov->GetPlanetBribeOfferHail());
 			else if(gov->IsEnemy())
 				SetMessage("You are not welcome here.");
 			else
@@ -373,8 +372,7 @@ bool HailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 			{
 				if(!requestedToBribeShip)
 				{
-					SetMessage("If you want us to leave you alone, it'll cost you "
-						+ Format::CreditString(bribe) + ".");
+					SetMessage(gov->GetShipBribeOfferHail());
 					requestedToBribeShip = true;
 				}
 				else
@@ -450,6 +448,8 @@ void HailPanel::SetMessage(const string &text)
 		if(ship->GetGovernment())
 			substitutor.Add("<government>", ship->GetGovernment()->DisplayName());
 	}
+	if(bribe)
+		substitutor.Add("<bribe>", Format::CreditString(bribe));
 	string display = substitutor.Expand(text);
 	message->SetText(display);
 	if(!display.empty())

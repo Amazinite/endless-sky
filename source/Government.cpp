@@ -213,10 +213,14 @@ void Government::Load(const DataNode &node, const set<const System *> *visitedSy
 				hostileHail = nullptr;
 			else if(key == "hostile disabled hail")
 				hostileDisabledHail = nullptr;
+			else if(key == "ship bribe offer hail")
+				shipBribeOfferHail = nullptr;
 			else if(key == "ship bribe acceptance hail")
 				shipBribeAcceptanceHail = nullptr;
 			else if(key == "ship bribe rejection hail")
 				shipBribeRejectionHail = nullptr;
+			else if(key == "planet bribe offer hail")
+				planetBribeOfferHail = nullptr;
 			else if(key == "planet bribe acceptance hail")
 				planetBribeAcceptanceHail = nullptr;
 			else if(key == "planet bribe rejection hail")
@@ -513,10 +517,14 @@ void Government::Load(const DataNode &node, const set<const System *> *visitedSy
 			hostileHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "hostile disabled hail")
 			hostileDisabledHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "ship bribe offer hail")
+			shipBribeOfferHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "ship bribe acceptance hail")
 			shipBribeAcceptanceHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "ship bribe rejection hail")
 			shipBribeRejectionHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "planet bribe offer hail")
+			planetBribeOfferHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "planet bribe acceptance hail")
 			planetBribeAcceptanceHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "planet bribe rejection hail")
@@ -719,6 +727,13 @@ string Government::GetHail(bool isDisabled) const
 
 
 
+string Government::GetShipBribeOfferHail() const
+{
+	return shipBribeOfferHail ? shipBribeOfferHail->Get() : "If you want us to leave you alone, it'll cost you <bribe>.";
+}
+
+
+
 string Government::GetShipBribeAcceptanceHail() const
 {
 	return shipBribeAcceptanceHail ? shipBribeAcceptanceHail->Get() : "It's a pleasure doing business with you.";
@@ -729,6 +744,13 @@ string Government::GetShipBribeAcceptanceHail() const
 string Government::GetShipBribeRejectionHail() const
 {
 	return shipBribeRejectionHail ? shipBribeRejectionHail->Get() : "I do not want your money.";
+}
+
+
+
+string Government::GetPlanetBribeOfferHail() const
+{
+	return planetBribeOfferHail ? planetBribeOfferHail->Get() : "If you want to land here, it'll cost you <bribe>.";
 }
 
 
