@@ -3052,9 +3052,9 @@ void PlayerInfo::AddPlayerSubstitutions(map<string, string> &subs) const
 	subs["<start long date>"] = date.LongString();
 
 	const Account &account = startData.GetAccounts();
-	subs["<start credits>"] = to_string(account.Credits());
+	subs["<start credits>"] = Format::CreditString(account.Credits());
 	subs["<start credit score>"] = to_string(account.CreditScore());
-	subs["<start debt>"] = to_string(account.TotalDebt());
+	subs["<start debt>"] = Format::CreditString(account.TotalDebt());
 }
 
 

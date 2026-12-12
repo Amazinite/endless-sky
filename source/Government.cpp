@@ -213,14 +213,36 @@ void Government::Load(const DataNode &node, const set<const System *> *visitedSy
 				hostileHail = nullptr;
 			else if(key == "hostile disabled hail")
 				hostileDisabledHail = nullptr;
+			else if(key == "ship bribe offer hail")
+				shipBribeOfferHail = nullptr;
 			else if(key == "ship bribe acceptance hail")
 				shipBribeAcceptanceHail = nullptr;
 			else if(key == "ship bribe rejection hail")
 				shipBribeRejectionHail = nullptr;
+			else if(key == "ship insufficient funds hail")
+				shipInsufficientFundsHail = nullptr;
+			else if(key == "ship missing language hail")
+				shipMissingLanguageHail = nullptr;
+			else if(key == "ship mute hail")
+				shipMuteHail = nullptr;
+			else if(key == "planet bribe offer hail")
+				planetBribeOfferHail = nullptr;
 			else if(key == "planet bribe acceptance hail")
 				planetBribeAcceptanceHail = nullptr;
 			else if(key == "planet bribe rejection hail")
 				planetBribeRejectionHail = nullptr;
+			else if(key == "planet landing clearance hail")
+				planetLandingClearanceHail = nullptr;
+			else if(key == "planet landing blocked friendly hail")
+				planetBlockedFriendlyHail = nullptr;
+			else if(key == "planet landing blocked enemy hail")
+				planetBlockedEnemyHail = nullptr;
+			else if(key == "planet relinquish tribute hail")
+				planetRelinquishTributeHail = nullptr;
+			else if(key == "planet insufficient funds hail")
+				planetInsufficientFundsHail = nullptr;
+			else if(key == "planet missing language hail")
+				planetMissingLanguageHail = nullptr;
 			else if(key == "tribute hails")
 			{
 				tributeAlreadyPaying = nullptr;
@@ -513,14 +535,36 @@ void Government::Load(const DataNode &node, const set<const System *> *visitedSy
 			hostileHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "hostile disabled hail")
 			hostileDisabledHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "ship bribe offer hail")
+			shipBribeOfferHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "ship bribe acceptance hail")
 			shipBribeAcceptanceHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "ship bribe rejection hail")
 			shipBribeRejectionHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "ship insufficient funds hail")
+			shipInsufficientFundsHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "ship missing language hail")
+			shipMissingLanguageHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "ship mute hail")
+			shipMuteHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "planet bribe offer hail")
+			planetBribeOfferHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "planet bribe acceptance hail")
 			planetBribeAcceptanceHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "planet bribe rejection hail")
 			planetBribeRejectionHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "planet landing clearance hail")
+			planetLandingClearanceHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "planet landing blocked friendly hail")
+			planetBlockedFriendlyHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "planet landing blocked enemy hail")
+			planetBlockedEnemyHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "planet relinquish tribute hail")
+			planetRelinquishTributeHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "planet insufficient funds hail")
+			planetInsufficientFundsHail = GameData::Phrases().Get(child.Token(valueIndex));
+		else if(key == "planet missing language hail")
+			planetMissingLanguageHail = GameData::Phrases().Get(child.Token(valueIndex));
 		else if(key == "language")
 			language = child.Token(valueIndex);
 		else if(key == "enforces" && child.Token(valueIndex) == "all")
@@ -719,6 +763,14 @@ string Government::GetHail(bool isDisabled) const
 
 
 
+string Government::GetShipBribeOfferHail() const
+{
+	return shipBribeOfferHail ? shipBribeOfferHail->Get()
+		: "If you want us to leave you alone, it'll cost you <bribe>.";
+}
+
+
+
 string Government::GetShipBribeAcceptanceHail() const
 {
 	return shipBribeAcceptanceHail ? shipBribeAcceptanceHail->Get() : "It's a pleasure doing business with you.";
@@ -733,6 +785,36 @@ string Government::GetShipBribeRejectionHail() const
 
 
 
+string Government::GetShipInsufficientFundsHail() const
+{
+	return shipInsufficientFundsHail ? shipInsufficientFundsHail->Get()
+		: "Sorry, but you don't have enough money to be worth my while.";
+}
+
+
+
+string Government::GetShipMissingLanguageHail() const
+{
+	return shipMissingLanguageHail ? shipMissingLanguageHail->Get()
+		: "(An alien voice says something in a language you do not recognize.)";
+}
+
+
+
+string Government::GetShipMuteHail() const
+{
+	return shipMuteHail ? shipMuteHail->Get() : "(There is no response to your hail.)";
+}
+
+
+
+string Government::GetPlanetBribeOfferHail() const
+{
+	return planetBribeOfferHail ? planetBribeOfferHail->Get() : "If you want to land here, it'll cost you <bribe>.";
+}
+
+
+
 string Government::GetPlanetBribeAcceptanceHail() const
 {
 	return planetBribeAcceptanceHail ? planetBribeAcceptanceHail->Get() : "It's a pleasure doing business with you.";
@@ -743,6 +825,51 @@ string Government::GetPlanetBribeAcceptanceHail() const
 string Government::GetPlanetBribeRejectionHail() const
 {
 	return planetBribeRejectionHail ? planetBribeRejectionHail->Get() : "I do not want your money.";
+}
+
+
+
+string Government::GetPlanetLandingClearanceHail() const
+{
+	return planetLandingClearanceHail ? planetLandingClearanceHail->Get() : "You are cleared to land, <flagship>.";
+}
+
+
+
+string Government::GetPlanetBlockedFriendlyHail() const
+{
+	return planetBlockedFriendlyHail ? planetBlockedFriendlyHail->Get()
+		: "I'm afraid we can't permit you to land here.";
+}
+
+
+
+string Government::GetPlanetBlockedEnemyHail() const
+{
+	return planetBlockedEnemyHail ? planetBlockedEnemyHail->Get() : "You are not welcome here.";
+}
+
+
+
+string Government::GetPlanetRelinquishTributeHail() const
+{
+	return planetRelinquishTributeHail ? planetRelinquishTributeHail->Get() : "Thank you for granting us our freedom!";
+}
+
+
+
+string Government::GetPlanetInsufficientFundsHail() const
+{
+	return planetInsufficientFundsHail ? planetInsufficientFundsHail->Get()
+		: "Sorry, but you don't have enough money to be worth my while.";
+}
+
+
+
+string Government::GetPlanetMissingLanguageHail() const
+{
+	return planetMissingLanguageHail ? planetMissingLanguageHail->Get()
+		: "(An alien voice says something in a language you do not recognize.)";
 }
 
 

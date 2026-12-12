@@ -64,9 +64,9 @@ HailPanel::HailPanel(PlayerInfo &player, const shared_ptr<Ship> &ship,
 	canAssistPlayer = !ship->CanBeCarried() && !ship->IsLocked();
 
 	if(isMute)
-		SetMessage("(There is no response to your hail.)");
+		SetMessage(gov->GetShipMuteHail());
 	else if(!hasLanguage)
-		SetMessage("(An alien voice says something in a language you do not recognize.)");
+		SetMessage(gov->GetShipMissingLanguageHail());
 	else if(gov->IsEnemy())
 	{
 		// Enemy ships always show hostile messages.
@@ -173,22 +173,21 @@ HailPanel::HailPanel(PlayerInfo &player, const StellarObject *object)
 	}
 
 	if(!hasLanguage)
-		SetMessage("(An alien voice says something in a language you do not recognize.)");
+		SetMessage(gov->GetPlanetMissingLanguageHail());
 	else if(planet && player.Flagship())
 	{
 		if(planet->CanLand())
-			SetMessage("You are cleared to land, " + player.Flagship()->GivenName() + ".");
+			SetMessage(gov->GetPlanetLandingClearanceHail());
 		else
 		{
 			if(planet->CanBribe())
 				SetBribe(planet->GetBribeFraction());
 			if(bribe)
-				SetMessage("If you want to land here, it'll cost you "
-					+ Format::CreditString(bribe) + ".");
+				SetMessage(gov->GetPlanetBribeOfferHail());
 			else if(gov->IsEnemy())
-				SetMessage("You are not welcome here.");
+				SetMessage(gov->GetPlanetBlockedEnemyHail());
 			else
-				SetMessage("I'm afraid we can't permit you to land here.");
+				SetMessage(gov->GetPlanetBlockedFriendlyHail());
 		}
 	}
 }
@@ -291,7 +290,7 @@ bool HailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 			GameData::GetPolitics().DominatePlanet(planet, false);
 			// Set payment 0 to erase the tribute.
 			player.SetTribute(planet, 0);
-			SetMessage("Thank you for granting us our freedom!");
+			SetMessage(gov->GetPlanetRelinquishTributeHail());
 		}
 		else if(!planet->IsDefending() && displayConfirmation && gov)
 		{
@@ -356,7 +355,7 @@ bool HailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 			return true;
 
 		if(bribe > player.Accounts().Credits())
-			SetMessage("Sorry, but you don't have enough money to be worth my while.");
+			SetMessage(ship ? gov->GetShipInsufficientFundsHail() : gov->GetPlanetInsufficientFundsHail());
 		else if(bribe)
 		{
 			if(!ship || requestedToBribeShip)
@@ -371,8 +370,7 @@ bool HailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 			{
 				if(!requestedToBribeShip)
 				{
-					SetMessage("If you want us to leave you alone, it'll cost you "
-						+ Format::CreditString(bribe) + ".");
+					SetMessage(gov->GetShipBribeOfferHail());
 					requestedToBribeShip = true;
 				}
 				else
@@ -450,6 +448,8 @@ void HailPanel::SetMessage(const string &text)
 		if(ship->GetGovernment())
 			substitutor.Add("<government>", ship->GetGovernment()->DisplayName());
 	}
+	if(bribe)
+		substitutor.Add("<bribe>", Format::CreditString(bribe));
 	string display = substitutor.Expand(text);
 	message->SetText(display);
 	if(!display.empty())

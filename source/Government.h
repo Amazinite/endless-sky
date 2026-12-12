@@ -121,10 +121,21 @@ public:
 	// and if the ship is disabled).
 	std::string GetHail(bool isDisabled) const;
 	// Get a hail message that the government responds with when accepting or rejecting a bribe.
+	std::string GetShipBribeOfferHail() const;
 	std::string GetShipBribeAcceptanceHail() const;
 	std::string GetShipBribeRejectionHail() const;
+	std::string GetShipInsufficientFundsHail() const;
+	std::string GetShipMissingLanguageHail() const;
+	std::string GetShipMuteHail() const;
+	std::string GetPlanetBribeOfferHail() const;
 	std::string GetPlanetBribeAcceptanceHail() const;
 	std::string GetPlanetBribeRejectionHail() const;
+	std::string GetPlanetLandingClearanceHail() const;
+	std::string GetPlanetBlockedFriendlyHail() const;
+	std::string GetPlanetBlockedEnemyHail() const;
+	std::string GetPlanetRelinquishTributeHail() const;
+	std::string GetPlanetInsufficientFundsHail() const;
+	std::string GetPlanetMissingLanguageHail() const;
 
 	// Get the messages that the government responds with when speaking about tribute.
 	const Phrase *TributeAlreadyPaying() const;
@@ -232,10 +243,21 @@ private:
 	const Phrase *friendlyDisabledHail = nullptr;
 	const Phrase *hostileHail = nullptr;
 	const Phrase *hostileDisabledHail = nullptr;
+	const Phrase *shipBribeOfferHail = nullptr;
 	const Phrase *shipBribeAcceptanceHail = nullptr;
 	const Phrase *shipBribeRejectionHail = nullptr;
+	const Phrase *shipInsufficientFundsHail = nullptr;
+	const Phrase *shipMissingLanguageHail = nullptr;
+	const Phrase *shipMuteHail = nullptr;
+	const Phrase *planetBribeOfferHail = nullptr;
 	const Phrase *planetBribeAcceptanceHail = nullptr;
 	const Phrase *planetBribeRejectionHail = nullptr;
+	const Phrase *planetLandingClearanceHail = nullptr;
+	const Phrase *planetBlockedFriendlyHail = nullptr;
+	const Phrase *planetBlockedEnemyHail = nullptr;
+	const Phrase *planetRelinquishTributeHail = nullptr;
+	const Phrase *planetInsufficientFundsHail = nullptr;
+	const Phrase *planetMissingLanguageHail = nullptr;
 	const Phrase *tributeAlreadyPaying = nullptr;
 	const Phrase *tributeUndefined = nullptr;
 	const Phrase *tributeUnworthy = nullptr;
