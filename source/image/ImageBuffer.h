@@ -61,6 +61,13 @@ public:
 	const uint32_t *Pixels() const;
 	uint32_t *Pixels();
 
+	// Get just the RGB or R channels of the pixels in this buffer.
+	// Used when uploading images that only need these channels.
+	uint8_t *NonAlphaPixels();
+	uint8_t *RedPixels();
+	// Determines whether Sprite should upload pixels with the alpha channel.
+	bool UseAlpha() const;
+
 	const uint32_t *Begin(int y, int frame = 0) const;
 	uint32_t *Begin(int y, int frame = 0);
 
@@ -81,4 +88,12 @@ private:
 	int height;
 	int frames;
 	uint32_t *pixels;
+	// Determines whether Sprite should upload pixels with the alpha channel.
+	// False if this buffer contains a JPG without the additive blending mode.
+	bool useAlpha = true;
+
+	// Subsets of the above pixels that only contain RGB or red channels.
+	// Populated upon request.
+	uint8_t *nonAlphaPixels = nullptr;
+	uint8_t *redPixels = nullptr;
 };

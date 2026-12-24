@@ -319,7 +319,7 @@ void ImageSet::Upload(Sprite *sprite, bool enableUpload)
 	if(IsMasked(name) && !sprite->Area())
 		sprite->SetArea(buffer[0].CalculateArea());
 	// Load the frames (this will clear the buffers).
-	sprite->AddFrames(buffer[0], buffer[1], noReduction);
+	sprite->AddFrames(buffer[0], buffer[1], noReduction, buffer[0].UseAlpha());
 	sprite->AddSwizzleMaskFrames(buffer[2], buffer[3], noReduction);
 
 	GameData::GetMaskManager().SetMasks(sprite, std::move(masks));

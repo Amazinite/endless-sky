@@ -25,7 +25,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
-	void AddBuffer(const string &name, ImageBuffer &buffer, uint32_t *target, bool noReduction)
+	enum UploadType {
+		RGBA,
+		RGB,
+		R
+	};
+
+	void AddBuffer(const string &name, ImageBuffer &buffer, UploadType uploadType, uint32_t *target, bool noReduction)
 	{
 		// Check whether this sprite is large enough to require size reduction.
 		Preferences::LargeGraphicsReduction setting = Preferences::GetLargeGraphicsReduction();
@@ -38,6 +44,27 @@ namespace {
 		int type = OpenGL::HasTexture2DArraySupport() ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_3D;
 		glGenTextures(1, target);
 		glBindTexture(type, *target);
+
+		// Determine the internal format that should be used.
+		int internalFormat;
+		int inputFormat;
+		switch(uploadType)
+		{
+			case UploadType::RGBA:
+				internalFormat = GL_RGBA8;
+				inputFormat = GL_RGBA;
+				break;
+			case UploadType::RGB:
+				internalFormat = GL_RGB8;
+				inputFormat = GL_RGB;
+				glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+				break;
+			case UploadType::R:
+				internalFormat = GL_R8;
+				inputFormat = GL_RED;
+				glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+				break;
+		}
 
 		// Use linear interpolation (if not disabled in preferences) and no wrapping.
 		int filter = Preferences::Has(Preferences::TEXTURE_FILTERING) ? GL_LINEAR : GL_NEAREST;
@@ -54,10 +81,10 @@ namespace {
 		unsigned forcedShrinkCount = 0;
 		int proxySuccess = 0;
 		int proxyType = type == GL_TEXTURE_3D ? GL_PROXY_TEXTURE_3D : GL_PROXY_TEXTURE_2D_ARRAY;
-		auto doProxyCheck = [&proxySuccess, proxyType, &buffer]() -> void {
-			glTexImage3D(proxyType, 0, GL_RGBA8, // target, mipmap level, internal format,
+		auto doProxyCheck = [&proxySuccess, proxyType, &buffer, &internalFormat, &inputFormat]() -> void {
+			glTexImage3D(proxyType, 0, internalFormat, // target, mipmap level, internal format,
 				buffer.Width(), buffer.Height(), buffer.Frames(), // width, height, depth,
-				0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); // border, input format, data type, data.
+				0, inputFormat, GL_UNSIGNED_BYTE, nullptr); // border, input format, data type, data.
 			glGetTexLevelParameteriv(proxyType, 0, GL_TEXTURE_WIDTH, &proxySuccess);
 		};
 		doProxyCheck();
@@ -81,9 +108,22 @@ namespace {
 					+ ", H = " + to_string(buffer.Height()) + '.', Logger::Level::INFO);
 #endif
 			// Upload the image data.
-			glTexImage3D(type, 0, GL_RGBA8, // target, mipmap level, internal format,
+			const GLvoid *pixels = nullptr;
+			switch(uploadType)
+			{
+				case UploadType::RGBA:
+					pixels = buffer.Pixels();
+					break;
+				case UploadType::RGB:
+					pixels = buffer.NonAlphaPixels();
+					break;
+				case UploadType::R:
+					pixels = buffer.RedPixels();
+					break;
+			}
+			glTexImage3D(type, 0, internalFormat, // target, mipmap level, internal format,
 				buffer.Width(), buffer.Height(), buffer.Frames(), // width, height, depth,
-				0, GL_RGBA, GL_UNSIGNED_BYTE, buffer.Pixels()); // border, input format, data type, data.
+				0, inputFormat, GL_UNSIGNED_BYTE, pixels); // border, input format, data type, data.
 #ifndef ES_GLES
 		}
 		else
@@ -94,6 +134,8 @@ namespace {
 
 		// Unbind the texture.
 		glBindTexture(type, 0);
+		// Reset the unpack alignment.
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 
 		// Free the ImageBuffer memory.
 		buffer.Clear();
@@ -134,7 +176,7 @@ bool Sprite::HasDimensions() const
 
 
 // Add the given frames, optionally uploading them. The given buffers will be cleared afterwards.
-void Sprite::AddFrames(ImageBuffer &buffer1x, ImageBuffer &buffer2x, bool noReduction)
+void Sprite::AddFrames(ImageBuffer &buffer1x, ImageBuffer &buffer2x, bool noReduction, bool useAlpha)
 {
 	isLoaded = true;
 	// The 1x image determines the dimensions of the sprite's size
@@ -149,14 +191,15 @@ void Sprite::AddFrames(ImageBuffer &buffer1x, ImageBuffer &buffer2x, bool noRedu
 	if(!buffer1x.Pixels())
 		return;
 
+	UploadType uploadType = useAlpha ? UploadType::RGBA : UploadType::RGB;
 	// Use only the 2x resolution image if it is provided.
 	if(buffer2x.Pixels())
 	{
-		AddBuffer(name, buffer2x, &texture, noReduction);
+		AddBuffer(name, buffer2x, uploadType, &texture, noReduction);
 		buffer1x.Clear();
 	}
 	else
-		AddBuffer(name, buffer1x, &texture, noReduction);
+		AddBuffer(name, buffer1x, uploadType, &texture, noReduction);
 }
 
 
@@ -178,11 +221,11 @@ void Sprite::AddSwizzleMaskFrames(ImageBuffer &buffer1x, ImageBuffer &buffer2x, 
 	// Use only the 2x resolution image if it is provided.
 	if(buffer2x.Pixels())
 	{
-		AddBuffer(name, buffer2x, &swizzleMask, noReduction);
+		AddBuffer(name, buffer2x, UploadType::R, &swizzleMask, noReduction);
 		buffer1x.Clear();
 	}
 	else
-		AddBuffer(name, buffer1x, &swizzleMask, noReduction);
+		AddBuffer(name, buffer1x, UploadType::R, &swizzleMask, noReduction);
 }
 
 

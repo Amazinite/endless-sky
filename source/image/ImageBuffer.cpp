@@ -86,6 +86,10 @@ void ImageBuffer::Clear(int frames)
 {
 	delete [] pixels;
 	pixels = nullptr;
+	delete [] nonAlphaPixels;
+	nonAlphaPixels = nullptr;
+	delete [] redPixels;
+	redPixels = nullptr;
 	this->frames = frames;
 }
 
@@ -163,6 +167,61 @@ uint32_t *ImageBuffer::Pixels()
 
 
 
+uint8_t *ImageBuffer::NonAlphaPixels()
+{
+	if(!nonAlphaPixels)
+	{
+		nonAlphaPixels = new uint8_t[width * height * frames * 3];
+		for(int i = 0; i < frames; ++i)
+			for(int y = 0; y < height; ++y)
+			{
+				const uint32_t *it = Begin(y, i);
+				uint8_t *into = nonAlphaPixels + width * (y + height * i) * 3;
+				for(const uint32_t *end = it + width; it != end; ++it, ++into)
+				{
+					uint32_t value = *it;
+					// Red:
+					*into = (value & 0xFF);
+					// Green:
+					++into;
+					*into = (value & 0xFF00) >> 8;
+					// Blue:
+					++into;
+					*into = (value & 0xFF0000) >> 16;
+				}
+			}
+	}
+	return nonAlphaPixels;
+}
+
+
+
+uint8_t *ImageBuffer::RedPixels()
+{
+	if(!redPixels)
+	{
+		redPixels = new uint8_t[width * height * frames];
+		for(int i = 0; i < frames; ++i)
+			for(int y = 0; y < height; ++y)
+			{
+				const uint32_t *it = Begin(y, i);
+				uint8_t *red = redPixels + width * (y + height * i);
+				for(const uint32_t *end = it + width; it != end; ++it, ++red)
+					*red = (*it & 0xFF);
+			}
+	}
+	return redPixels;
+}
+
+
+
+bool ImageBuffer::UseAlpha() const
+{
+	return useAlpha;
+}
+
+
+
 const uint32_t *ImageBuffer::Begin(int y, int frame) const
 {
 	return pixels + width * (y + height * frame);
@@ -203,6 +262,10 @@ bool ImageBuffer::ShrinkToHalfSize()
 	swap(width, result.width);
 	swap(height, result.height);
 	swap(pixels, result.pixels);
+	delete [] nonAlphaPixels;
+	nonAlphaPixels = nullptr;
+	delete [] redPixels;
+	redPixels = nullptr;
 	return true;
 }
 
@@ -217,6 +280,7 @@ int ImageBuffer::Read(const ImageFileData &data, int frame, bool onlyDimensions)
 
 	if(!isPNG && !isJPG && !isAVIF)
 		return false;
+	useAlpha = !isJPG || data.blendingMode == BlendingMode::ADDITIVE;
 
 	bool isAlphaPreMultiplied = data.blendingMode == BlendingMode::PREMULTIPLIED_ALPHA;
 	int loaded;
@@ -570,11 +634,11 @@ namespace {
 				uint64_t value = *it;
 				uint64_t alpha = (value & 0xFF000000) >> 24;
 
-				uint64_t red = (((value & 0xFF0000) * alpha) / 255) & 0xFF0000;
+				uint64_t blue = (((value & 0xFF0000) * alpha) / 255) & 0xFF0000;
 				uint64_t green = (((value & 0xFF00) * alpha) / 255) & 0xFF00;
-				uint64_t blue = (((value & 0xFF) * alpha) / 255) & 0xFF;
+				uint64_t red = (((value & 0xFF) * alpha) / 255) & 0xFF;
 
-				value = red | green | blue;
+				value = blue | green | red;
 				if(blend == BlendingMode::HALF_ADDITIVE)
 					alpha >>= 2;
 				if(blend != BlendingMode::ADDITIVE)

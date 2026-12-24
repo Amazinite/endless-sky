@@ -44,7 +44,7 @@ public:
 
 	// Add the given frames, optionally uploading them. The given buffers will be cleared afterwards.
 	// Receive both the 1x and 2x buffers. If the 2x buffer is not empty, then it will be used.
-	void AddFrames(ImageBuffer &buffer1x, ImageBuffer &buffer2x, bool noReduction);
+	void AddFrames(ImageBuffer &buffer1x, ImageBuffer &buffer2x, bool noReduction, bool useAlpha);
 	void AddSwizzleMaskFrames(ImageBuffer &buffer1x, ImageBuffer &buffer2x, bool noReduction);
 	// Whether the textures for this sprite have been uploaded yet.
 	bool IsLoaded() const;
